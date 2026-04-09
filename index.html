@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OFFIXIA — Catálogo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black:  #161616;
+      --red:    #e31e24;
+      --white:  #ffffff;
+      --gray:   #ffffff;
+      --mid:    #888;
+      --card-w: 520px;
+      --gap:    28px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* ──────────── HEADER ──────────── */
+    header {
+      width: 100%;
+      background: #0e0e0e;
+      border-bottom: 3px solid var(--red);
+      padding: 16px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo img {
+      height: 52px;
+      width: auto;
+      /* invert(1): white bg→black (invisible on dark), black text→white, red stays red after hue-rotate(180deg) */
+      filter: invert(1) hue-rotate(180deg);
+      display: block;
+    }
+
+    .header-right {
+      text-align: right;
+    }
+
+    .header-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #aaa;
+      text-transform: uppercase;
+    }
+
+    .header-sub {
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      color: #777;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ──────────── SECTION LABEL ──────────── */
+    .section-label {
+      margin-top: 48px;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ──────────── CAROUSEL ──────────── */
+    .carousel-outer {
+      width: 100%;
+      max-width: 1280px;
+      margin-top: 28px;
+      position: relative;
+    }
+
+    /* Gradient fade on edges */
+    .carousel-outer::before,
+    .carousel-outer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 140px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .carousel-outer::before {
+      left: 0;
+      background: linear-gradient(to right, var(--black) 0%, transparent 100%);
+    }
+    .carousel-outer::after {
+      right: 0;
+      background: linear-gradient(to left, var(--black) 0%, transparent 100%);
+    }
+
+    .carousel-wrapper {
+      overflow: hidden;
+      width: 100%;
+      cursor: grab;
+      user-select: none;
+    }
+    .carousel-wrapper:active { cursor: grabbing; }
+
+    .carousel-track {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.18, 1);
+      will-change: transform;
+    }
+
+    /* ──────────── CARD ──────────── */
+    .card {
+      flex-shrink: 0;
+      width: var(--card-w);
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.18, 1),
+                  opacity  0.55s ease;
+    }
+
+    /* Side cards: scaled down & dimmed */
+    .card.is-prev,
+    .card.is-next {
+      transform: scale(0.88);
+      opacity: 0.45;
+    }
+
+    /* Far cards */
+    .card.is-far {
+      transform: scale(0.80);
+      opacity: 0.2;
+    }
+
+    /* Active card */
+    .card.is-active {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .card-inner {
+      background: var(--white);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.6);
+    }
+
+    /* Red accent bar */
+    .card-topbar {
+      background: var(--red);
+      height: 7px;
+    }
+
+    .card-body {
+      padding: 36px 40px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .card-category {
+      align-self: flex-start;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      border-left: 3px solid var(--red);
+      padding-left: 10px;
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      height: 260px;
+      background: var(--gray);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 16px;
+      draggable: false;
+    }
+
+    .card-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--black);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .card-spec {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--mid);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Card footer */
+    .card-footer {
+      background: var(--black);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-footer-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #999;
+      text-transform: uppercase;
+    }
+
+    .card-footer-logo img {
+      height: 22px;
+      width: auto;
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* ──────────── CONTROLS ──────────── */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      margin-top: 36px;
+    }
+
+    .nav-btn {
+      width: 52px;
+      height: 52px;
+      border: 2px solid #2a2a2a;
+      background: transparent;
+      color: var(--white);
+      font-size: 1.2rem;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { border-color: var(--red); background: var(--red); }
+    .nav-btn:active { transform: scale(0.92); }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2a2a2a;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      background: var(--red);
+      transform: scale(1.5);
+    }
+
+    /* ──────────── COUNTER + PROGRESS ──────────── */
+    .bottom-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+      padding-bottom: 50px;
+      width: 100%;
+    }
+
+    .counter {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #888;
+    }
+    .counter em {
+      color: var(--red);
+      font-style: normal;
+    }
+
+    .progress-bar {
+      width: 320px;
+      height: 2px;
+      background: #222;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--red);
+      transition: width 0.4s ease;
+    }
+
+    .hint {
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      color: #777;
+      text-transform: uppercase;
+    }
+
+    /* ──────────── MOBILE — 768px ──────────── */
+    @media (max-width: 768px) {
+      :root {
+        --card-w: calc(100vw - 48px);
+        --gap: 16px;
+      }
+      header { padding: 12px 20px; }
+      .logo img { height: 38px; }
+      .header-title { font-size: 0.7rem; letter-spacing: 2px; }
+      .header-sub { font-size: 0.6rem; letter-spacing: 1.5px; }
+      .section-label { margin-top: 28px; font-size: 1.5rem; letter-spacing: 2px; }
+      .carousel-outer { margin-top: 18px; }
+      .carousel-outer::before,
+      .carousel-outer::after { width: 24px; }
+      .card-body { padding: 22px 20px 18px; gap: 12px; }
+      .card-img-wrap { height: 200px; }
+      .card-name { font-size: 1.15rem; letter-spacing: 1px; }
+      .card-spec { font-size: 0.75rem; letter-spacing: 1.5px; }
+      .card-footer { padding: 10px 16px; }
+      .card-footer-tag {
+        font-size: 0.58rem; letter-spacing: 1px;
+        white-space: nowrap; overflow: hidden;
+        text-overflow: ellipsis; max-width: 60%;
+      }
+      .card-inner { box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+      .controls { gap: 20px; margin-top: 24px; }
+      .nav-btn { width: 48px; height: 48px; font-size: 1.1rem; }
+      .progress-bar { width: min(320px, calc(100vw - 48px)); }
+      .bottom-bar { gap: 10px; margin-top: 18px; padding-bottom: 36px; }
+      .carousel-wrapper { touch-action: pan-y; }
+    }
+
+    /* ──────────── SMALL PHONES — 480px ──────────── */
+    @media (max-width: 480px) {
+      :root {
+        --card-w: calc(100vw - 32px);
+        --gap: 12px;
+      }
+      header { padding: 10px 14px; }
+      .logo img { height: 32px; }
+      .header-sub { display: none; }
+      .header-title { font-size: 0.65rem; letter-spacing: 1.5px; }
+      .section-label { margin-top: 20px; font-size: 1.2rem; letter-spacing: 1.5px; }
+      .carousel-outer { margin-top: 14px; }
+      .carousel-outer::before,
+      .carousel-outer::after { width: 16px; }
+      .card-body { padding: 16px 14px 14px; gap: 10px; }
+      .card-img-wrap { height: 170px; }
+      .card-name { font-size: 1.05rem; }
+      .card-spec { font-size: 0.7rem; letter-spacing: 1px; }
+      .card-footer-tag { display: none; }
+      .card-footer { padding: 8px 14px; justify-content: flex-end; }
+      .controls { gap: 14px; margin-top: 20px; }
+      .nav-btn { width: 48px; height: 48px; }
+      .progress-bar { width: calc(100vw - 32px); }
+      .bottom-bar { margin-top: 14px; padding-bottom: 28px; gap: 8px; }
+      .hint { display: none; }
+    }
+
+    /* Freeze ALL transitions inside the carousel during silent jumps */
+    .no-trans .carousel-track,
+    .no-trans .card {
+      transition: none !important;
+    }
+
+    /* ──────────── SPLASH SCREEN ──────────── */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.7s ease;
+    }
+    #splash img {
+      height: 90px;
+      width: auto;
+      filter: invert(1) hue-rotate(180deg);
+      animation: splashPulse 1.2s ease-in-out infinite;
+    }
+    #splash .splash-bar {
+      width: 0%;
+      height: 2px;
+      background: var(--red);
+      margin-top: 32px;
+      animation: splashLoad 1.4s ease forwards;
+    }
+    @keyframes splashPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.7; transform: scale(1.06); }
+    }
+    @keyframes splashLoad {
+      from { width: 0%; }
+      to   { width: 180px; }
+    }
+    #splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash">
+    <img src="img/LOGO OFFIXIA.png" alt="OFFIXIA" />
+    <div class="splash-bar"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <img src="img/LOGO OFFIXIA.png" alt="OFFIXIA Solution" />
+    </div>
+    <div class="header-right">
+      <div class="header-title">Catálogo de Productos</div>
+      <div class="header-sub">Papelería / Materiales de Oficina</div>
+    </div>
+  </header>
+
+  <div class="section-label">Nuestros Artículos</div>
+
+  <!-- CAROUSEL -->
+  <div class="carousel-outer">
+    <div class="carousel-wrapper" id="carouselWrapper">
+      <div class="carousel-track" id="carouselTrack">
+        <!-- Cards injected by JS (with clones for infinite loop) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn">&#8592;</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn">&#8594;</button>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-bar">
+    <div class="counter"><em id="curr">01</em> / <span id="tot">06</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="hint">← desliza o usa las flechas →</p>
+  </div>
+
+  <script>
+    const products = [
+      { category: 'Archivo',   img: 'img/carpeta-3-anillos.png', name: 'Carpeta Blanca\n3 Anillos',  spec: '1 pulgada · Tamaño carta' },
+      { category: 'Sujeción',    img: 'img/clips-bulldog.png',     name: 'Clips Bulldog',              spec: 'Varios tamaños · Caja 12 pzas' },
+      { category: 'Sujeción',    img: 'img/clips-niquelados.png',  name: 'Clips Niquelados',           spec: '50mm · Caja 100 clips' },
+      { category: 'Archivo',   img: 'img/folders.png',           name: 'Folders',                    spec: 'Partition & Satinado · Varios colores' },
+      { category: 'Escritura',   img: 'img/resaltadores.png',      name: 'Resaltadores',               spec: 'Solutech Highlighter · Caja 144 pzas' },
+      { category: 'Organización',img: 'img/estuche.png',           name: 'Estuche Plástico',           spec: 'Transparente · Cierre metálico' },
+    ];
+
+    const REAL   = products.length;
+    const track  = document.getElementById('carouselTrack');
+    const outer  = document.querySelector('.carousel-outer');
+    const wrapper = document.getElementById('carouselWrapper');
+    const dotsEl = document.getElementById('dots');
+    const currEl = document.getElementById('curr');
+    const totEl  = document.getElementById('tot');
+    const progEl = document.getElementById('progressFill');
+    const GAP    = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 28;
+
+    totEl.textContent = String(REAL).padStart(2, '0');
+
+    function makeCard(p) {
+      return `
+        <div class="card">
+          <div class="card-inner">
+            <div class="card-topbar"></div>
+            <div class="card-body">
+              <div class="card-category">${p.category}</div>
+              <div class="card-img-wrap">
+                <img src="${p.img}" alt="${p.name}" draggable="false" />
+              </div>
+              <div class="card-name">${p.name.replace('\n','<br>')}</div>
+              <div class="card-spec">${p.spec}</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-footer-tag">Papelería / Materiales de Oficina</span>
+              <div class="card-footer-logo">
+                <img src="img/LOGO OFFIXIA.png" alt="OFFIXIA" />
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // [clone-last] + real cards + [clone-first]
+    track.innerHTML = makeCard(products[REAL - 1])
+                    + products.map(makeCard).join('')
+                    + makeCard(products[0]);
+
+    const allCards = Array.from(track.querySelectorAll('.card'));
+
+    // Dots
+    for (let i = 0; i < REAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.addEventListener('click', () => { resetAuto(); move(i + 1, true); });
+      dotsEl.appendChild(d);
+    }
+
+    let pos          = 1;
+    let transitioning = false;
+    let dragging     = false;
+    let startX       = 0;
+    let autoTimer;
+
+    function cardW() { return allCards[0].offsetWidth; }
+    function getX(p) { return -(p * (cardW() + GAP())) + (wrapper.offsetWidth - cardW()) / 2; }
+
+    function setClasses(p) {
+      allCards.forEach((c, i) => {
+        c.classList.remove('is-active','is-prev','is-next','is-far');
+        const d = i - p;
+        if (d === 0)       c.classList.add('is-active');
+        else if (d === -1) c.classList.add('is-prev');
+        else if (d === 1)  c.classList.add('is-next');
+        else               c.classList.add('is-far');
+      });
+    }
+
+    function setUI(p) {
+      const ri = (p - 1 + REAL) % REAL;
+      currEl.textContent = String(ri + 1).padStart(2, '0');
+      progEl.style.width = `${((ri + 1) / REAL) * 100}%`;
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === ri));
+    }
+
+    // Bulletproof instant jump:
+    // 1. Add .no-trans (CSS !important kills all transitions)
+    // 2. getBoundingClientRect() commits the style to the browser BEFORE transform changes
+    // 3. Change position + classes (all instant)
+    // 4. getBoundingClientRect() again commits the new state
+    // 5. Remove .no-trans synchronously — no RAF, no pending animation fires
+    //    because no property VALUES change at step 5, only transition is re-enabled
+    function jump(p) {
+      outer.classList.add('no-trans');
+      outer.getBoundingClientRect();
+      pos = p;
+      track.style.transform = `translateX(${getX(p)}px)`;
+      setClasses(p);
+      outer.getBoundingClientRect();
+      outer.classList.remove('no-trans');
+    }
+
+    function move(newPos, animate) {
+      if (animate && transitioning) return;
+      if (!animate) {
+        jump(newPos);
+        setUI(newPos);
+        return;
+      }
+      pos = newPos;
+      track.style.transition = 'transform 0.55s cubic-bezier(0.77,0,0.18,1)';
+      track.style.transform  = `translateX(${getX(pos)}px)`;
+      setClasses(pos);
+      setUI(pos);
+      transitioning = true;
+    }
+
+    // Only fire on the track's own transform — card scale/opacity events are ignored
+    track.addEventListener('transitionend', e => {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      transitioning = false;
+      if (pos === 0)           jump(REAL); // clone-last  → real last  (same visual)
+      else if (pos === REAL+1) jump(1);    // clone-first → real first (same visual)
+    });
+
+    const prev = () => move(pos - 1, true);
+    const next = () => move(pos + 1, true);
+
+    document.getElementById('prevBtn').addEventListener('click', () => { resetAuto(); prev(); });
+    document.getElementById('nextBtn').addEventListener('click', () => { resetAuto(); next(); });
+
+    wrapper.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dragging = true; }, { passive: true });
+    wrapper.addEventListener('touchend',   e => {
+      if (!dragging) return;
+      const d = startX - e.changedTouches[0].clientX;
+      if (Math.abs(d) > 45) { resetAuto(); d > 0 ? next() : prev(); }
+      dragging = false;
+    }, { passive: true });
+    wrapper.addEventListener('mousedown', e => { startX = e.clientX; dragging = true; e.preventDefault(); });
+    window.addEventListener('mouseup', e => {
+      if (!dragging) return;
+      const d = startX - e.clientX;
+      if (Math.abs(d) > 45) { resetAuto(); d > 0 ? next() : prev(); }
+      dragging = false;
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { resetAuto(); next(); }
+      if (e.key === 'ArrowLeft')  { resetAuto(); prev(); }
+    });
+
+    function startAuto() { autoTimer = setInterval(next, 3500); }
+    function resetAuto() { clearInterval(autoTimer); startAuto(); }
+
+    window.addEventListener('resize', () => { track.style.transition = 'none'; track.style.transform = `translateX(${getX(pos)}px)`; });
+    window.addEventListener('load', () => {
+      jump(1); startAuto();
+      const splash = document.getElementById('splash');
+      setTimeout(() => {
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 700);
+      }, 1600);
+    });
+    if (document.readyState === 'complete') {
+      jump(1); startAuto();
+      const splash = document.getElementById('splash');
+      setTimeout(() => {
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 700);
+      }, 1600);
+    }
+  </script>
+</body>
+</html>
